@@ -1,0 +1,44 @@
+services:
+  spark-master:
+    build: ./docker/spark-master
+    image: spark-master:1.0
+    ports:
+      - "9090:8080"
+      - "7077:7077"
+    volumes:
+      - ./notebooks:/opt/spark/work-dir/notebooks
+      - ./data:/opt/spark/work-dir/data
+      - ./src:/opt/spark/work-dir/src
+    environment:
+      - SPARK_LOCAL_IP=spark-master
+      - PYTHONPATH=/opt/spark/work-dir/src
+  spark-worker:
+    build: ./docker/spark-worker
+    image: spark-worker:1.0
+    depends_on:
+      - spark-master
+    environment:
+      - PYTHONPATH=/opt/spark/work-dir/src
+      - SPARK_DRIVER_MEMORY=128m
+      - SPARK_EXECUTOR_MEMORY=256m
+      - SPARK_MASTER=spark://spark-master:7077
+      - SPARK_WORKER_CORES=1
+      - SPARK_WORKER_MEMORY=1G
+    volumes:
+      - ./notebooks:/opt/spark/work-dir/notebooks
+      - ./data:/opt/spark/work-dir/data
+      - ./src:/opt/spark/work-dir/src
+  spark-notebook:
+    image: spark-base:1.0
+    command: jupyter notebook --ip=0.0.0.0 --port=8888 --no-browser --allow-root --NotebookApp.token=''
+    depends_on:
+      - spark-worker
+    environment:
+      - PYTHONPATH=/opt/spark/work-dir/src
+    ports:
+      - "8888:8888"
+      - "4040:4040"
+    volumes:
+      - ./notebooks:/opt/spark/work-dir/notebooks
+      - ./data:/opt/spark/work-dir/data
+      - ./src:/opt/spark/work-dir/src
