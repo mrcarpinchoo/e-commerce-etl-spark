@@ -12,8 +12,18 @@
 
 - `pyspark` — Spark DataFrame API, SQL, UDFs
 - `faker` — synthetic data generation
-- `findspark` — locates Spark installation for use in Jupyter notebooks
+- `findspark` — locates Spark installation for local Jupyter notebooks
 - `numpy` — numerical utilities
+
+## Dataset Generation
+
+Generate the local dataset using [mrcarpinchoo/e-commerce-dataset-generator](https://github.com/mrcarpinchoo/e-commerce-dataset-generator):
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python dataset_generator.py
+```
 
 ## Local Spark Cluster (Docker)
 
@@ -54,23 +64,25 @@ Available at [http://localhost:8888](http://localhost:8888).
 
 ## SparkUtils
 
-`src/SparkUtils.py` provides a reusable `SparkUtils` class:
+`src/SparkUtils.py` — production utility class:
 
-- `__init__(app_name, master_url=None, jars=None, packages=None)` — builds and returns a `SparkSession`. Pass `master_url="local[*]"` for local testing; omit for EMR.
+- `__init__(app_name, master_url=None, jars=None, packages=None)` — builds a `SparkSession`. Omit all optional args on EMR.
 - `generate_schema(fields)` — static method, builds a `StructType` from a list of `(field_name, type_string)` tuples.
 - `count_nulls(df)` — static method, returns a DataFrame with null counts per column.
 
+`src/SparkUtils_dev.py` — extends `SparkUtils` with `findspark.init()` for local Docker development. Use this in the notebook instead of `SparkUtils`.
+
 ## Production Deployment
 
-Jobs are submitted to AWS EMR via `spark-submit`:
+Upload `main.py` and `src/SparkUtils.py` to S3, then submit via AWS CLI:
 
 ```bash
 aws emr add-steps \
   --cluster-id <cluster-id> \
-  --steps Type=Spark,Name="Pipeline",ActionOnFailure=CONTINUE,Args=[--deploy-mode,cluster,s3://<bucket>/scripts/pipeline.py]
+  --steps Type=Spark,Name="E-Commerce ETL Pipeline",ActionOnFailure=CONTINUE,Args=[--deploy-mode,cluster,--py-files,s3://<bucket>/src/SparkUtils.py,s3://<bucket>/src/main.py]
 ```
 
-EMR instance profile must have S3 read/write permissions. Do not hardcode cluster IDs, bucket names, or S3 paths in application code.
+EMR instance profile must have S3 read/write permissions (`AmazonElasticMapReduceforEC2Role` covers this).
 
 ## Output Format
 
