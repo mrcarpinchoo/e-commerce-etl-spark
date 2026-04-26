@@ -14,16 +14,21 @@ aws emr add-steps \
 
 `spark-submit` equivalent:
 
-```bash
+```sh
 spark-submit \
   --deploy-mode cluster \
-  --py-files s3://<bucket>/src/SparkUtils.py \
-  s3://<bucket>/src/main.py
+  --py-files \
+    s3://<bucket>/src/SparkUtils.py \
+    s3://<bucket>/src/main.py
 ```
 
 ## Local Development
 
 Local Spark standalone cluster for development and testing, containerized using Docker and orchestrated with Docker Compose.
+
+### Dataset
+
+Generate the local dataset using [mrcarpinchoo/e-commerce-dataset-generator](https://github.com/mrcarpinchoo/e-commerce-dataset-generator).
 
 ### Prerequisites
 
