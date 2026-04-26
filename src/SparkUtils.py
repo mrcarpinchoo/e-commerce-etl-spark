@@ -1,7 +1,3 @@
-import findspark
-
-findspark.init()
-
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, count, isnull, when
 from pyspark.sql.types import (
@@ -64,7 +60,7 @@ class SparkUtils:
         }
 
         return StructType([
-            StructField(field, types_map[type_], nullable=True)for field, type_ in fields
+            StructField(field, types_map[type_], nullable=True) for field, type_ in fields
         ])
     # end def
 
